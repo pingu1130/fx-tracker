@@ -8,6 +8,8 @@ on:
   push:                        # 程式或這個檔案有修改時，自動跑一次測試
     paths:
       - "fetch_rates.py"
+      - "build_html.py"
+      - "template.html"
       - ".github/workflows/update.yml"
 
 permissions:
@@ -33,11 +35,15 @@ jobs:
       - name: 抓匯率
         run: python fetch_rates.py
 
-      # 5. 把 data 資料夾存回倉庫
+      # 5. 產生網頁 docs/index.html
+      - name: 產生網頁
+        run: python build_html.py
+
+      # 6. 把 data 和 docs 資料夾存回倉庫
       - name: 存回倉庫
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data docs
           git commit -m "更新匯率 $(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')" || echo "沒有變更"
           git push
