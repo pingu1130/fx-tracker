@@ -1,0 +1,39 @@
+# 工作流程的名字（會顯示在 Actions 分頁）
+name: 偵察：抓原始網頁
+
+# 什麼時候執行
+on:
+  workflow_dispatch:          # 可以在 Actions 分頁手動按按鈕執行
+  push:                       # 或是這個檔案被修改、存檔時，自動執行一次
+    paths:
+      - ".github/workflows/scout.yml"
+
+# 給機器人「可以寫入倉庫」的權限，它才能把抓到的檔案存回來
+permissions:
+  contents: write
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest    # 借用 GitHub 提供的一台 Linux 電腦來跑
+    steps:
+      # 步驟 1：把你的倉庫下載到這台電腦
+      - uses: actions/checkout@v4
+
+      # 步驟 2：下載國泰牌告頁和台銀三種幣別的歷史 CSV
+      - name: 下載國泰與台銀原始資料
+        run: |
+          mkdir -p scout
+          curl -sS -L -A "Mozilla/5.0" -o scout/cathay.html "https://www.cathaybk.com.tw/cathaybk/personal/product/deposit/currency-billboard/"
+          for c in USD AUD JPY; do
+            curl -sS -L -A "Mozilla/5.0" -o "scout/bot_$c.csv" "https://rate.bot.com.tw/xrt/flcsv/0/L3M/$c"
+          done
+          ls -la scout
+
+      # 步驟 3：把抓到的檔案存回你的倉庫（scout 資料夾）
+      - name: 存回倉庫
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scout
+          git commit -m "偵察：存下原始網頁" || echo "沒有變更"
+          git push
