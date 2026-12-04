@@ -1,0 +1,43 @@
+# 每天自動執行 fetch_rates.py，並把抓到的資料存回倉庫
+name: 每日更新匯率
+
+on:
+  schedule:
+    - cron: "40 1 * * 1-5"    # GitHub 用 UTC 時間：01:40 UTC = 台灣 09:40，週一到週五
+  workflow_dispatch:           # 也可以在 Actions 分頁手動執行
+  push:                        # 程式或這個檔案有修改時，自動跑一次測試
+    paths:
+      - "fetch_rates.py"
+      - ".github/workflows/update.yml"
+
+permissions:
+  contents: write              # 允許機器人把資料存回倉庫
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. 下載倉庫
+      - uses: actions/checkout@v4
+
+      # 2. 安裝 Python 3.12
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. 安裝需要的套件（清單寫在 requirements.txt）
+      - name: 安裝套件
+        run: pip install -r requirements.txt
+
+      # 4. 執行爬蟲
+      - name: 抓匯率
+        run: python fetch_rates.py
+
+      # 5. 把 data 資料夾存回倉庫
+      - name: 存回倉庫
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "更新匯率 $(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')" || echo "沒有變更"
+          git push
