@@ -273,8 +273,7 @@ document.getElementById("charts").innerHTML = DATA.charts.map(ch => `
   </div>`).join("");
 
 // ===== 4. 每日紀錄表格 =====
-const head = `<tr><th>日期</th><th>1 AUD→USD</th><th>1 AUD→JPY</th><th>USD 賣出</th><th>AUD 買進</th><th>JPY 賣出</th><th>JPY 現鈔賣出</th></tr>`;
-document.getElementById("history").innerHTML = head + DATA.table.map(r => `
+const head = `<tr><th>日期</th><th>1 澳幣換美金</th><th>1 澳幣換日圓</th><th>美金賣出</th><th>澳幣買進</th><th>日圓賣出</th><th>日圓現鈔賣出</th></tr>`;document.getElementById("history").innerHTML = head + DATA.table.map(r => `
   <tr><td>${r.date}</td><td>${fmt(r.audUsd, 4)}</td><td>${fmt(r.audJpy, 2)}</td>
   <td>${fmt(r.usd, 2)}</td><td>${fmt(r.aud, 2)}</td><td>${fmt(r.jpy, 4)}</td><td>${fmt(r.jpyCash, 4)}</td></tr>`).join("");
 </script>
