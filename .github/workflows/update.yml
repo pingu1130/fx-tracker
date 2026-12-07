@@ -2,10 +2,10 @@
 name: 每日更新匯率
 
 on:
-    schedule:
+  schedule:
     - cron: "40 1 * * 1-5"    # 台灣 09:40（主要）
     - cron: "10 3 * * 1-5"    # 台灣 11:10（備用）
-   workflow_dispatch:           # 也可以在 Actions 分頁手動執行
+  workflow_dispatch:           # 也可以在 Actions 分頁手動執行
   push:                        # 程式或這個檔案有修改時，自動跑一次測試
     paths:
       - "fetch_rates.py"
